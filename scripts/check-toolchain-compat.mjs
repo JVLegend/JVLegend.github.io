@@ -25,7 +25,7 @@ for (const consumer of [
   const consumerRequire = createRequire(require.resolve(consumer));
   assert.equal(
     consumerRequire("minimatch/package.json").version,
-    "11.0.1",
+    "11.0.12",
     consumer,
   );
 }
