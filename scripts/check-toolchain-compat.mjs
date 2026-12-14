@@ -25,7 +25,7 @@ for (const consumer of [
   const consumerRequire = createRequire(require.resolve(consumer));
   assert.equal(
     consumerRequire("minimatch/package.json").version,
-    "11.0.1",
+    "11.0.12",
     consumer,
   );
 }
@@ -158,9 +158,17 @@ const probe = spawnSync(
     `const assert = require('node:assert/strict');
      const { Minimatch } = require(process.argv[1]);
      const pattern = 'a/**/../b/c/'.repeat(18) + 'end';
-     const m = new Minimatch(pattern, { optimizationLevel: 2, braceExpandMax: 64 });
-     assert.ok(m.globParts.length <= 64);
-     m.match('a/b/c/end');`,
+     const options = { optimizationLevel: 2, braceExpandMax: 64 };
+     assert.equal(new Minimatch('src/**/*.js', options).match('src/example.js'), true);
+     try {
+       const m = new Minimatch(pattern, options);
+       assert.ok(m.globParts.length <= options.braceExpandMax);
+       m.match('a/b/c/end');
+     } catch (error) {
+       // A deliberate, typed rejection of the expansion budget is also bounded behavior.
+       if (!(error instanceof RangeError) ||
+           !error.message.startsWith('optimizationLevel 2: too many patterns from ')) throw error;
+     }`,
     require.resolve("minimatch"),
   ],
   { timeout: 5000, encoding: "utf8", maxBuffer: 65536 },
