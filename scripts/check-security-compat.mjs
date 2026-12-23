@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import postcss from "postcss";
+import { optimize } from "svgo";
 import { compileSelectors } from "./security-fixtures/compile-selectors.mjs";
 
 const require = createRequire(import.meta.url);
@@ -16,7 +17,7 @@ for (const consumer of [
   const consumerRequire = createRequire(require.resolve(consumer));
   assert.equal(
     consumerRequire("postcss-selector-parser/package.json").version,
-    "7.1.6",
+    "7.1.8",
     consumer,
   );
 }
@@ -75,3 +76,13 @@ assert.equal(probe.status, 0, probe.stderr);
 console.log(
   "Parser consumers, CSS compatibility and flat-selector regression passed.",
 );
+
+// Exercise SVG style matching across the updated css-select/domutils chain.
+const svg =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><style>.shape{fill:#f00}g > .shape{stroke:#00f}</style><g><path class="shape" d="M0 0h8v8H0z"/></g></svg>';
+const optimizedSvg = optimize(svg, { multipass: true }).data;
+assert.match(optimizedSvg, /<svg/);
+assert.match(optimizedSvg, /<path/);
+assert.match(optimizedSvg, /(?:#f00|red)/);
+assert.match(optimizedSvg, /(?:#00f|blue)/);
+console.log("SVG optimization and descendant selector compatibility passed.");
