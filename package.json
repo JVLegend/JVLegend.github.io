@@ -98,20 +98,23 @@
     "http-cache-semantics": "4.3.0",
     "smol-toml": "1.9.0",
     "source-map-js": "1.2.2",
-    "postcss-selector-parser@^7": "7.1.6",
+    "postcss-selector-parser@^7": "7.1.8",
     "tailwindcss": {
-      "postcss-selector-parser": "7.1.6"
+      "postcss-selector-parser": "7.1.8"
     },
     "postcss-nested": {
-      "postcss-selector-parser": "7.1.6"
+      "postcss-selector-parser": "7.1.8"
     },
     "@tailwindcss/typography": {
-      "postcss-selector-parser": "7.1.6"
+      "postcss-selector-parser": "7.1.8"
     },
     "braces": "$braces",
     "zod@^4": "4.6.6",
     "cross-spawn": "7.1.2",
     "terser": "5.51.4",
-    "css-what": "8.1.0"
+    "css-what": "8.1.0",
+    "semver@^7": "7.8.6",
+    "css-select": "7.0.0",
+    "domutils": "4.1.0"
   }
 }
